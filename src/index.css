@@ -211,8 +211,9 @@
 /* Hero heat. Everything here is decorative, runs only while the hero is on screen
    (.hero-live, set by Hero.tsx) and is switched off for reduced motion. */
 
-/* Steam: each S-curve carries one dash that travels up the curve, widening and fading
-   like a strand of steam. The SVG filter frays and softens the strokes. */
+/* Steam that matches the photo's own: hair-thin, translucent, warm-white filaments that
+   rise from behind the far rim and curl as they climb. Each path carries one long dash that
+   travels up it; `screen` lightens the photo the way real steam does. */
 .hero-steam {
   position: absolute;
   inset: 0;
@@ -220,41 +221,35 @@
   height: 100%;
   pointer-events: none;
   overflow: visible;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 47%, transparent 60%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 47%, transparent 60%);
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 17%, transparent 24%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 17%, transparent 24%);
 }
 .hero-steam path {
   fill: none;
-  stroke: #fff;
+  stroke: rgb(255 246 236);
   stroke-linecap: round;
-  stroke-dasharray: 34 100;
-  stroke-dashoffset: 34;
+  stroke-linejoin: round;
+  stroke-dasharray: 46 100;
+  stroke-dashoffset: 46;
   opacity: 0;
-  animation: hero-wisp var(--duration) cubic-bezier(0.37, 0, 0.45, 1) var(--delay) infinite paused;
+  animation: hero-wisp var(--duration) cubic-bezier(0.3, 0, 0.5, 1) var(--delay) infinite paused;
 }
-.hero-steam path:nth-child(1) { --duration: 5.8s; --delay: -0.6s; --peak: 1; }
-.hero-steam path:nth-child(2) { --duration: 7.2s; --delay: -2.9s; --peak: 0.9; }
-.hero-steam path:nth-child(3) { --duration: 6.4s; --delay: -4.6s; --peak: 1; }
-.hero-steam path:nth-child(4) { --duration: 8.1s; --delay: -1.7s; --peak: 0.8; }
-.hero-steam path:nth-child(5) { --duration: 7.6s; --delay: -5.9s; --peak: 0.85; }
-.hero-steam path:nth-child(6) { --duration: 6.9s; --delay: -3.8s; --peak: 0.9; }
+.hero-steam path:nth-child(1)  { --duration: 9.5s;  --delay: -1.2s; --peak: 0.62; }
+.hero-steam path:nth-child(2)  { --duration: 11.8s; --delay: -6.4s; --peak: 0.5; }
+.hero-steam path:nth-child(3)  { --duration: 10.4s; --delay: -3.9s; --peak: 0.7; }
+.hero-steam path:nth-child(4)  { --duration: 12.6s; --delay: -9.1s; --peak: 0.55; }
+.hero-steam path:nth-child(5)  { --duration: 10.9s; --delay: -0.4s; --peak: 0.66; }
+.hero-steam path:nth-child(6)  { --duration: 13.2s; --delay: -7.7s; --peak: 0.48; }
+.hero-steam path:nth-child(7)  { --duration: 11.2s; --delay: -4.8s; --peak: 0.58; }
+.hero-steam path:nth-child(8)  { --duration: 9.9s;  --delay: -8.3s; --peak: 0.52; }
+.hero-steam path:nth-child(9)  { --duration: 12.1s; --delay: -2.6s; --peak: 0.4; }
+.hero-steam path:nth-child(10) { --duration: 13.8s; --delay: -10.5s; --peak: 0.44; }
 @keyframes hero-wisp {
-  0% { stroke-dashoffset: 34; stroke-width: 2; opacity: 0; }
-  22% { opacity: var(--peak); }
-  65% { opacity: calc(var(--peak) * 0.7); }
-  100% { stroke-dashoffset: -100; stroke-width: 8; opacity: 0; }
-}
-.hero-steam-haze ellipse {
-  fill: #fff;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: hero-haze 7s ease-in-out infinite paused;
-}
-.hero-steam-haze ellipse:nth-child(2) { animation-duration: 9s; animation-delay: -4s; }
-@keyframes hero-haze {
-  0%, 100% { opacity: 0.14; transform: translateY(6%) scale(0.92); }
-  50% { opacity: 0.38; transform: translateY(-8%) scale(1.08); }
+  0% { stroke-dashoffset: 46; stroke-width: 0.45; opacity: 0; }
+  20% { opacity: var(--peak); }
+  60% { opacity: calc(var(--peak) * 0.75); }
+  100% { stroke-dashoffset: -100; stroke-width: 1.15; opacity: 0; }
 }
 
 /* A warm light over the broth that slowly breathes, so the bowl reads as hot. */
@@ -288,7 +283,7 @@
   50% { transform: translateY(-7px); }
 }
 
-.hero-live :is(.hero-steam path, .hero-steam-haze ellipse, .hero-glow, .hero-simmer, .hero-float) {
+.hero-live :is(.hero-steam path, .hero-glow, .hero-simmer, .hero-float) {
   animation-play-state: running;
 }
 

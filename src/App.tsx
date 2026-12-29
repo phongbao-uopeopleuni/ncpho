@@ -8,6 +8,7 @@ import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { MapPin, Phone, ShoppingBag } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import DishTicker from "./components/DishTicker";
 import About from "./components/About";
 import MenuSection from "./components/MenuSection";
 import MenuPage from "./components/MenuPage";
@@ -36,6 +37,7 @@ function Home({ lang }: { lang: Language }) {
         lang={lang}
       />
       <Hero lang={lang} />
+      <DishTicker lang={lang} />
       <About lang={lang} />
       <MenuSection lang={lang} />
       <Contact lang={lang} />

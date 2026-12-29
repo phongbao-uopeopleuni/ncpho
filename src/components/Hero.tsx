@@ -80,6 +80,10 @@ export default function Hero({ lang }: HeroProps) {
               decoding="async"
               className="h-full w-full object-cover object-bottom"
             />
+            {/* Decorative steam rising from the bowl: CSS only, hidden for reduced motion. */}
+            <div className="hero-steam" aria-hidden>
+              <span /><span /><span /><span /><span /><span /><span />
+            </div>
           </div>
           <figcaption className="absolute -bottom-6 -left-2 rounded-2xl bg-hero-surface px-5 py-4 shadow-xl shadow-hero-ink/10 sm:-left-5 sm:px-6">
             <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-accent-clay">

@@ -208,48 +208,131 @@
   border-radius: 44% 44% 7% 7%;
 }
 
-/* Steam over the hero bowl. Each wisp is a soft gradient that only moves and fades
-   (transform/opacity), so the animation stays on the compositor and costs no layout. */
+/* Hero heat. Everything here is decorative, runs only while the hero is on screen
+   (.hero-live, set by Hero.tsx) and is switched off for reduced motion. */
+
+/* Steam: each S-curve carries one dash that travels up the curve, widening and fading
+   like a strand of steam. The SVG filter frays and softens the strokes. */
 .hero-steam {
   position: absolute;
-  left: 22%;
-  bottom: 62%;
-  width: 50%;
-  height: 40%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 12%, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to top, transparent 0%, #000 12%, #000 68%, transparent 100%);
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 47%, transparent 60%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 47%, transparent 60%);
 }
-.hero-steam span {
-  position: absolute;
-  bottom: 0;
-  left: var(--x);
-  width: 26%;
-  height: 72%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.38) 46%, transparent 74%);
+.hero-steam path {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-dasharray: 34 100;
+  stroke-dashoffset: 34;
   opacity: 0;
-  transform-origin: 50% 100%;
-  will-change: transform, opacity;
-  animation: hero-steam-rise var(--duration) cubic-bezier(0.33, 0, 0.4, 1) var(--delay) infinite;
+  animation: hero-wisp var(--duration) cubic-bezier(0.37, 0, 0.45, 1) var(--delay) infinite paused;
 }
-.hero-steam span:nth-child(1) { --x: 8%;  --duration: 6.2s; --delay: -0.4s; --sway: 22%;  --tilt: -8deg; --peak: 0.85; }
-.hero-steam span:nth-child(2) { --x: 24%; --duration: 7.4s; --delay: -3.1s; --sway: -18%; --tilt: 7deg;  --peak: 0.7; }
-.hero-steam span:nth-child(3) { --x: 40%; --duration: 6.6s; --delay: -5.0s; --sway: 20%;  --tilt: -6deg; --peak: 0.9; }
-.hero-steam span:nth-child(4) { --x: 56%; --duration: 8.0s; --delay: -1.8s; --sway: -22%; --tilt: 9deg;  --peak: 0.7; }
-.hero-steam span:nth-child(5) { --x: 70%; --duration: 7.1s; --delay: -4.3s; --sway: -12%; --tilt: 6deg;  --peak: 0.6; }
-.hero-steam span:nth-child(6) { --x: 32%; --duration: 8.8s; --delay: -6.4s; --sway: 14%;  --tilt: -10deg; --peak: 0.65; }
-.hero-steam span:nth-child(7) { --x: 48%; --duration: 9.6s; --delay: -2.6s; --sway: -10%; --tilt: 5deg;  --peak: 0.55; }
+.hero-steam path:nth-child(1) { --duration: 5.8s; --delay: -0.6s; --peak: 1; }
+.hero-steam path:nth-child(2) { --duration: 7.2s; --delay: -2.9s; --peak: 0.9; }
+.hero-steam path:nth-child(3) { --duration: 6.4s; --delay: -4.6s; --peak: 1; }
+.hero-steam path:nth-child(4) { --duration: 8.1s; --delay: -1.7s; --peak: 0.8; }
+.hero-steam path:nth-child(5) { --duration: 7.6s; --delay: -5.9s; --peak: 0.85; }
+.hero-steam path:nth-child(6) { --duration: 6.9s; --delay: -3.8s; --peak: 0.9; }
+@keyframes hero-wisp {
+  0% { stroke-dashoffset: 34; stroke-width: 2; opacity: 0; }
+  22% { opacity: var(--peak); }
+  65% { opacity: calc(var(--peak) * 0.7); }
+  100% { stroke-dashoffset: -100; stroke-width: 8; opacity: 0; }
+}
+.hero-steam-haze ellipse {
+  fill: #fff;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hero-haze 7s ease-in-out infinite paused;
+}
+.hero-steam-haze ellipse:nth-child(2) { animation-duration: 9s; animation-delay: -4s; }
+@keyframes hero-haze {
+  0%, 100% { opacity: 0.14; transform: translateY(6%) scale(0.92); }
+  50% { opacity: 0.38; transform: translateY(-8%) scale(1.08); }
+}
 
-@keyframes hero-steam-rise {
-  0% { opacity: 0; transform: translate3d(0, 25%, 0) scale(0.5, 0.6) rotate(0deg); }
-  18% { opacity: var(--peak); }
-  55% { transform: translate3d(var(--sway), -55%, 0) scale(0.95, 1.2) rotate(var(--tilt)); }
-  100% { opacity: 0; transform: translate3d(calc(var(--sway) * -0.7), -130%, 0) scale(1.45, 1.6) rotate(calc(var(--tilt) * -1)); }
+/* A warm light over the broth that slowly breathes, so the bowl reads as hot. */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 44% 26% at 49% 36%, rgb(255 178 92 / 0.85), rgb(255 138 58 / 0.3) 55%, transparent 76%);
+  mix-blend-mode: soft-light;
+  opacity: 0.7;
+  animation: hero-glow 4.4s ease-in-out infinite alternate paused;
+}
+@keyframes hero-glow {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+/* A very slow push-in on the photo. */
+.hero-simmer {
+  transform-origin: 50% 62%;
+  animation: hero-simmer 18s ease-in-out infinite alternate paused;
+}
+@keyframes hero-simmer {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.hero-float { animation: hero-float 6s ease-in-out infinite paused; }
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.hero-live :is(.hero-steam path, .hero-steam-haze ellipse, .hero-glow, .hero-simmer, .hero-float) {
+  animation-play-state: running;
+}
+
+/* A light sweep across the main call to action every few seconds. */
+.cta-shine { position: relative; overflow: hidden; isolation: isolate; }
+.cta-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: cta-shine 6.5s ease-in-out 1.8s infinite;
+}
+@keyframes cta-shine {
+  0%, 72% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+/* Dish ticker between the hero and the story: two identical runs scroll as one loop. */
+.dish-ticker { position: relative; }
+/* The band stays solid; only the moving names fade in and out at its edges. */
+.dish-ticker-window {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.dish-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: dish-ticker 48s linear infinite;
+}
+.dish-ticker:hover .dish-ticker-track,
+.dish-ticker:focus-within .dish-ticker-track { animation-play-state: paused; }
+@keyframes dish-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-steam { display: none; }
+  .hero-steam, .hero-glow { display: none; }
+  .hero-simmer, .hero-float, .dish-ticker-track { animation: none; }
+  .cta-shine::after { display: none; }
 }
 
 @media (min-width: 1024px) {

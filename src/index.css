@@ -208,6 +208,50 @@
   border-radius: 44% 44% 7% 7%;
 }
 
+/* Steam over the hero bowl. Each wisp is a soft gradient that only moves and fades
+   (transform/opacity), so the animation stays on the compositor and costs no layout. */
+.hero-steam {
+  position: absolute;
+  left: 22%;
+  bottom: 62%;
+  width: 50%;
+  height: 40%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 12%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 12%, #000 68%, transparent 100%);
+}
+.hero-steam span {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  width: 26%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.38) 46%, transparent 74%);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: hero-steam-rise var(--duration) cubic-bezier(0.33, 0, 0.4, 1) var(--delay) infinite;
+}
+.hero-steam span:nth-child(1) { --x: 8%;  --duration: 6.2s; --delay: -0.4s; --sway: 22%;  --tilt: -8deg; --peak: 0.85; }
+.hero-steam span:nth-child(2) { --x: 24%; --duration: 7.4s; --delay: -3.1s; --sway: -18%; --tilt: 7deg;  --peak: 0.7; }
+.hero-steam span:nth-child(3) { --x: 40%; --duration: 6.6s; --delay: -5.0s; --sway: 20%;  --tilt: -6deg; --peak: 0.9; }
+.hero-steam span:nth-child(4) { --x: 56%; --duration: 8.0s; --delay: -1.8s; --sway: -22%; --tilt: 9deg;  --peak: 0.7; }
+.hero-steam span:nth-child(5) { --x: 70%; --duration: 7.1s; --delay: -4.3s; --sway: -12%; --tilt: 6deg;  --peak: 0.6; }
+.hero-steam span:nth-child(6) { --x: 32%; --duration: 8.8s; --delay: -6.4s; --sway: 14%;  --tilt: -10deg; --peak: 0.65; }
+.hero-steam span:nth-child(7) { --x: 48%; --duration: 9.6s; --delay: -2.6s; --sway: -10%; --tilt: 5deg;  --peak: 0.55; }
+
+@keyframes hero-steam-rise {
+  0% { opacity: 0; transform: translate3d(0, 25%, 0) scale(0.5, 0.6) rotate(0deg); }
+  18% { opacity: var(--peak); }
+  55% { transform: translate3d(var(--sway), -55%, 0) scale(0.95, 1.2) rotate(var(--tilt)); }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway) * -0.7), -130%, 0) scale(1.45, 1.6) rotate(calc(var(--tilt) * -1)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-steam { display: none; }
+}
+
 @media (min-width: 1024px) {
   .hero-brand {
     font-size: clamp(5rem, 7.5vw, 7.5rem);

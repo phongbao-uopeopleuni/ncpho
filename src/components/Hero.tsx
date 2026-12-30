@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { motion, useInView, useReducedMotion, type Variants } from "motion/react";
+import { useInView } from "motion/react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, MapPin, Phone } from "lucide-react";
@@ -31,16 +31,10 @@ const STEAM_PATHS = [
   "M67.1 23.0 L67.4 22.2 67.6 21.4 67.8 20.6 67.9 19.8 68.1 19.0 68.2 18.2 68.1 17.4 67.8 16.6 67.6 15.9 67.5 15.1 67.8 14.3 68.2 13.5 68.6 12.7 69.1 11.9 69.7 11.1 70.6 10.3 71.6 9.5 72.4 8.7 72.5 7.9 72.1 7.1 71.6 6.3 71.2 5.5 70.9 4.7 70.4 3.9 69.6 3.1 69.0 2.4 69.3 1.6 70.5 0.8 72.1 -0.0 73.6 -0.8 74.6 -1.6 75.5 -2.4 76.7 -3.2 77.9 -4.0",
 ];
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
 export default function Hero({ lang }: HeroProps) {
-  const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   // Steam, glow and zoom only run while the hero is on screen.
   const inView = useInView(sectionRef, { amount: 0.15 });
-  const textItem: Variants = reducedMotion
-    ? { hidden: { opacity: 1 }, shown: { opacity: 1 } }
-    : { hidden: { opacity: 0, y: 18 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } };
 
   return (
     <section
@@ -49,33 +43,28 @@ export default function Hero({ lang }: HeroProps) {
       className={`hero-warmth relative isolate overflow-hidden scroll-mt-24 pb-24 pt-24 sm:pt-32 lg:flex lg:min-h-svh lg:items-center lg:scroll-mt-32 lg:py-32 ${inView ? "hero-live" : ""}`}
     >
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-6 sm:gap-12 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-8">
-        <motion.div
-          initial="hidden"
-          animate="shown"
-          transition={{ staggerChildren: reducedMotion ? 0 : 0.09 }}
-          className="min-w-0"
-        >
-          <motion.p variants={textItem} className="mb-6 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-hero-ink sm:text-sm">
+        <div className="min-w-0">
+          <p className="mb-6 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-hero-ink sm:text-sm">
             <MapPin size={16} className="text-accent-clay" aria-hidden />
             {BRAND_INFO.location}
-          </motion.p>
-          <motion.h1 variants={textItem} className="font-serif text-hero-green">
+          </p>
+          <h1 className="font-serif text-hero-green">
             <span className="hero-brand block font-bold">
               NC PHO
             </span>
             <span className="mt-5 block font-sans text-xs font-semibold tracking-[0.17em] text-accent-clay sm:text-sm lg:text-base">
               VIETNAMESE NOODLE HOUSE
             </span>
-          </motion.h1>
-          <motion.p variants={textItem} className="mt-7 max-w-lg font-serif text-3xl italic leading-tight text-hero-ink sm:text-4xl">
+          </h1>
+          <p className="mt-7 max-w-lg font-serif text-3xl italic leading-tight text-hero-ink sm:text-4xl">
             {lang === "en" ? "Comfort, by the bowl." : "Ấm lòng từ một tô phở."}
-          </motion.p>
-          <motion.p variants={textItem} className="mt-5 max-w-md text-base leading-relaxed text-hero-muted sm:text-lg">
+          </p>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-hero-muted sm:text-lg">
             {lang === "en"
               ? "Slow-simmered broth, fresh herbs, and a warm Vietnamese welcome in the heart of Washington, NC."
               : "Nước dùng hầm chậm, rau thơm tươi và một lời chào Việt Nam ấm áp ngay tại Washington, NC."}
-          </motion.p>
-          <motion.div variants={textItem} className="mt-8 flex flex-wrap gap-3 sm:gap-4">
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3 sm:gap-4">
             <Link to={menuPath(lang)} className="cta-shine inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent-clay px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-accent-clay/20 transition-[background-color,transform,box-shadow] hover:-translate-y-0.5 hover:bg-hero-clay-hover hover:shadow-xl hover:shadow-accent-clay/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-clay motion-reduce:hover:translate-y-0 sm:gap-3 sm:px-7 sm:text-base">
               {lang === "en" ? "Explore Menu" : "Xem thực đơn"}
               <ArrowRight size={19} aria-hidden />
@@ -87,21 +76,21 @@ export default function Hero({ lang }: HeroProps) {
               <Phone size={18} aria-hidden />
               {lang === "en" ? "Call Us" : "Gọi ngay"}
             </a>
-          </motion.div>
-          <motion.p variants={textItem} className="mt-8 hidden border-t border-hero-green/15 pt-5 text-sm font-medium text-hero-muted sm:block">
-            {lang === "en" ? "Phở · Bánh mì · Vietnamese favorites" : "Phở · Bánh mì · Hương vị Việt"}
-          </motion.p>
-        </motion.div>
-        <motion.figure
-          initial={reducedMotion ? false : { opacity: 0, x: 22 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: reducedMotion ? 0 : 0.65, ease }}
+          </div>
+          <div className="hero-visit-details">
+            <p><MapPin size={17} aria-hidden />{BRAND_INFO.address}</p>
+            <p>{BRAND_INFO.hours[lang].map(({ day, time }) => `${day}: ${time}`).join(" · ")}</p>
+          </div>
+        </div>
+        <figure
           className="relative mx-auto w-full max-w-[21rem] sm:max-w-[30rem] lg:mr-0 lg:max-w-[34rem]"
         >
           <div className="hero-photo-frame pointer-events-none absolute -inset-2 rotate-3 bg-hero-gold/65 sm:-inset-3" aria-hidden />
           <div className="hero-photo-frame relative aspect-square overflow-hidden bg-hero-gold shadow-2xl shadow-hero-ink/15">
             <img
               src={`${import.meta.env.BASE_URL}images/gallery/food-3.webp`}
+              srcSet={`${import.meta.env.BASE_URL}images/special-meals/food-3-360.webp 360w, ${import.meta.env.BASE_URL}images/special-meals/food-3-720.webp 720w, ${import.meta.env.BASE_URL}images/gallery/food-3.webp 1200w`}
+              sizes="(max-width: 639px) 90vw, (max-width: 1023px) 480px, 544px"
               alt={lang === "en" ? "A steaming bowl of beef phở with fresh herbs, lime, and Vietnamese accompaniments" : "Tô phở bò nóng hổi cùng rau thơm, chanh và các món ăn kèm Việt Nam"}
               width="1200"
               height="1697"
@@ -130,10 +119,10 @@ export default function Hero({ lang }: HeroProps) {
               {lang === "en" ? "A house favorite" : "Món ngon của nhà"}
             </span>
             <span className="mt-1.5 block font-serif text-xl font-bold text-hero-ink sm:text-2xl">
-              {lang === "en" ? "Signature beef phở" : "Phở bò đặc biệt"}
+              {lang === "en" ? "Steak & brisket phở" : "Phở bò tái nạm"}
             </span>
           </figcaption>
-        </motion.figure>
+        </figure>
       </div>
     </section>
   );

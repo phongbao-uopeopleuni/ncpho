@@ -4,11 +4,10 @@
  */
 
 import { motion } from "motion/react";
-import { Menu as MenuIcon, X, Globe } from "lucide-react";
+import { Menu as MenuIcon, X, Globe, Phone, MapPin } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BRAND_INFO, GOOGLE_MAPS_URL, Language } from "../constants";
-import { menuPath } from "../site";
 
 function SocialIconLink({
   href,
@@ -43,11 +42,15 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
   const navLinks = BRAND_INFO.nav[lang];
 
   return (
-    <nav className="fixed top-0 z-50 w-full border-b border-white/35 bg-bg-cream/40 shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset] backdrop-blur-2xl backdrop-saturate-150">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <nav className="fixed top-0 z-50 w-full border-b border-white/35 bg-bg-cream/95 shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset] backdrop-blur-2xl backdrop-saturate-150">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* —— Desktop: chỉ thanh điều hướng (không logo ảnh) —— */}
-        <div className="hidden md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-3 md:gap-y-2 md:py-2.5 lg:gap-x-5">
-          <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-2 lg:gap-x-5">
+        <div className="hidden lg:flex lg:items-center lg:justify-between lg:gap-5 lg:py-3">
+          <Link to="/" className="header-wordmark shrink-0" aria-label={BRAND_INFO.name}>
+            <span className="font-serif text-2xl font-bold leading-none text-primary">NC PHỞ</span>
+            <span className="hidden text-[8px] font-semibold uppercase tracking-[.13em] text-accent-clay xl:block">Vietnamese Noodle House</span>
+          </Link>
+          <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-2 xl:gap-x-5">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -60,7 +63,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
 
             <span className="hidden h-3 w-px shrink-0 bg-neutral-400/40 lg:block" aria-hidden />
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden shrink-0 items-center gap-2 2xl:flex">
               <SocialIconLink href={BRAND_INFO.social.facebook} label="Facebook">
                 <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden>
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -78,12 +81,14 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
               </SocialIconLink>
             </div>
 
-            <Link
-              to={menuPath(lang)}
-              className="shrink-0 rounded-full border border-neutral-900 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white"
-            >
-              {lang === "en" ? "Explore" : "Khám phá"}
-            </Link>
+            <div className="header-quick-actions">
+              <a href={`tel:${BRAND_INFO.phoneTel}`} aria-label={lang === "en" ? `Call to order, ${BRAND_INFO.phone}` : `Gọi đặt món, ${BRAND_INFO.phone}`} title={lang === "en" ? "Call to order" : "Gọi đặt món"}>
+                <Phone size={17} aria-hidden /><span className="hidden xl:inline">{lang === "en" ? "Call" : "Gọi"}</span>
+              </a>
+              <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" aria-label={lang === "en" ? "Directions" : "Chỉ đường"} title={lang === "en" ? "Directions" : "Chỉ đường"}>
+                <MapPin size={17} aria-hidden /><span className="hidden xl:inline">{lang === "en" ? "Directions" : "Chỉ đường"}</span>
+              </a>
+            </div>
 
             <span className="hidden h-3 w-px shrink-0 bg-neutral-400/40 lg:block" aria-hidden />
 
@@ -115,10 +120,10 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
         </div>
 
         {/* —— Mobile —— */}
-        <div className="flex h-14 items-center justify-between md:hidden sm:h-16">
+        <div className="flex h-14 items-center justify-between lg:hidden sm:h-16">
           <Link
             to="/"
-            className="max-w-[13rem] text-[9px] font-bold uppercase leading-tight tracking-[0.12em] text-primary transition-colors hover:text-primary/80 sm:max-w-none sm:text-[10px]"
+            className="max-w-[13rem] text-[10px] font-bold uppercase leading-tight tracking-[0.12em] text-primary transition-colors hover:text-primary/80 sm:max-w-none sm:text-[10px]"
             onClick={() => setIsOpen(false)}
           >
             {BRAND_INFO.name}
@@ -150,7 +155,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="border-t border-white/30 bg-bg-cream/85 px-4 py-4 shadow-lg shadow-black/5 backdrop-blur-2xl md:hidden"
+          className="border-t border-white/30 bg-bg-cream/85 px-4 py-4 shadow-lg shadow-black/5 backdrop-blur-2xl lg:hidden"
         >
           <div className="mx-auto flex max-w-md flex-col gap-1">
             {navLinks.map((link) => (
@@ -163,13 +168,6 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
                 {link.name}
               </Link>
             ))}
-            <Link
-              to={menuPath(lang)}
-              onClick={() => setIsOpen(false)}
-              className="mt-2 rounded-full border border-neutral-900 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900"
-            >
-              {lang === "en" ? "Explore menu" : "Khám phá thực đơn"}
-            </Link>
             <div className="mt-4 flex justify-center gap-3 border-t border-neutral-100 pt-4">
               <SocialIconLink href={BRAND_INFO.social.facebook} label="Facebook">
                 <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden>

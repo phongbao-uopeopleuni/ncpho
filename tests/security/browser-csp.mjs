@@ -427,45 +427,37 @@ try {
     record("navigation", "legacy /#/#menu links still open the new menu and keep campaign parameters", legacy);
   });
 
-  await step("carousel", "special meals carousel", async () => {
-    await click(await point("[...document.querySelectorAll('nav a')].find((a) => a.textContent.trim() === 'Home' && a.offsetParent !== null)", false));
+  await step("featured", "interactive signature favorites", async () => {
+    // The preceding legacy redirect test leaves the browser on /menu.
+    await navigate(`${site}/`);
     await waitFor("!!document.getElementById('special-meals-heading')", 5000);
-    await evaluate("document.getElementById('special-meals-heading').scrollIntoView({ block: 'center', behavior: 'instant' })");
-    // Park the pointer away from the strip: hovering it pauses autoplay by design.
-    await hover({ x: 2, y: 2 });
-    await waitFor("document.querySelector('[data-meals-strip]').getAnimations().length > 0", 5000);
-    const playing = await evaluate("document.querySelector('[data-meals-strip]').getAnimations().length");
-    // Every input to the component's autoplay condition, captured only when it is not playing.
-    const stateWhenNotPlaying = playing ? null : await evaluate(`(() => {
-      const section = document.getElementById('special-meals-heading').closest('section');
-      const track = document.getElementById('special-meals-track');
-      const r = section.getBoundingClientRect();
-      const a = document.activeElement;
-      // React state of the component that rendered <section> (hook values in declaration order).
-      const fiberKey = Object.keys(section).find((k) => k.startsWith('__reactFiber$'));
-      const hookValues = [];
-      for (let h = section[fiberKey]?.return?.memoizedState; h; h = h.next) {
-        const v = h.memoizedState;
-        if (typeof v === 'boolean' || typeof v === 'number') hookValues.push(v);
-      }
-      const first = track.querySelector('[data-meal-card]');
-      const repeat = track.querySelector('[data-loop-start]');
-      return { hookValues, domLoopWidth: repeat && first ? repeat.offsetLeft - first.offsetLeft : null,
-        visibilityState: document.visibilityState,
-        hidden: document.hidden, trackHovered: track.matches(':hover'), focusInSection: section.contains(a),
-        active: a ? a.tagName + ' ' + (a.getAttribute('aria-label') || a.textContent.trim().slice(0, 20)) : null,
-        sectionTop: Math.round(r.top), sectionBottom: Math.round(r.bottom), innerHeight,
-        reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-        button: document.querySelector('[aria-controls="special-meals-track"][aria-label*="lideshow"]')?.getAttribute('aria-label') }; })()`);
-    await click(await point("document.querySelector('button[aria-label=\"Pause slideshow\"]')"));
-    const paused = await waitFor("document.querySelector('[data-meals-strip]').getAnimations().length === 0 && !!document.querySelector('button[aria-label=\"Play slideshow\"]')", 3000);
-    const left0 = await evaluate("document.getElementById('special-meals-track').scrollLeft");
-    await click(await point("document.querySelector('button[aria-label=\"Next dish\"]')"));
-    await sleep(1200);
-    const left1 = await evaluate("document.getElementById('special-meals-track').scrollLeft");
-    const stripImgs = await evaluate("[...document.querySelectorAll('[data-meals-strip] img')].filter((i) => i.complete && i.naturalWidth > 0).length");
-    record("carousel", "autoplay runs, pause stops it, next scrolls", playing > 0 && paused && left1 !== left0, { playing, paused, left0, left1, ...(playing ? {} : { stateWhenNotPlaying }) });
-    record("images", "carousel images load", stripImgs >= 3, `loaded=${stripImgs}`);
+    const expected = [
+      ["p18", "from $15.50", "pho"], ["a8", "$8.90", "appetizers"],
+      ["sp-83", "$17.50", "specials"], ["b37", "$17.50", "vermicelli"],
+      ["f61", "$19.50", "fried-rice"], ["v66", "$16.50", "vegetarian"],
+    ];
+    const total = await evaluate("document.querySelectorAll('button[data-featured-dish]').length");
+    const results = [];
+    for (const [id, price, category] of expected) {
+      await evaluate("document.getElementById('special-meals-heading').scrollIntoView({ block: 'center', behavior: 'instant' })");
+      await click(await point(`document.querySelector('button[data-featured-dish="${id}"]')`));
+      const selected = await waitFor(`document.querySelector('button[data-featured-dish="${id}"]').getAttribute('aria-pressed') === 'true'
+        && document.querySelectorAll('button[data-featured-dish][aria-pressed="true"]').length === 1
+        && document.querySelector('.signature-description .signature-price').textContent.trim() === ${JSON.stringify(price)}
+        && document.querySelector('.signature-menu-link').getAttribute('href').endsWith('/menu#menu-${category}')
+        && !!document.querySelector('.signature-dish-layer svg image[clip-path]')`, 5000);
+      const stageUrl = await evaluate("document.querySelector('.signature-dish-layer svg image').getAttribute('href')");
+      const loaded = await waitFor(`performance.getEntriesByType('resource').some(e => e.name.endsWith(${JSON.stringify(stageUrl)}))`, 5000);
+      await click(await point("document.querySelector('.signature-menu-link')"));
+      const routed = await waitFor(`location.pathname.endsWith('/menu') && location.hash === '#menu-${category}'
+        && document.querySelector('[data-category="${category}"]').getAttribute('aria-current') === 'true'
+        && !!document.querySelector('#menu-${category}:not([hidden]) [data-menu-item="${id}"]')`, 5000);
+      results.push({ id, selected, price, loaded, routed });
+      await navigate(`${site}/`);
+      await waitFor("!!document.getElementById('special-meals-heading')", 5000);
+    }
+    record("featured", "all six priced dishes select, load SVG artwork and navigate to the exact menu category",
+      total === 6 && results.every(r => r.selected && r.loaded && r.routed), results);
   });
 
   // Scroll the whole page so lazy images and the map iframe load, then look for broken images.
@@ -477,8 +469,25 @@ try {
     }
     await evaluate("document.getElementById('contact').scrollIntoView({ block: 'center', behavior: 'instant' })");
     await sleep(4000);
-    const imgs = await evaluate("(() => { const all = [...document.images]; return { loaded: all.filter((i) => i.complete && i.naturalWidth > 0).length, broken: all.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.currentSrc || i.src) }; })()");
-    record("images", "no broken images after full scroll", imgs.broken.length === 0 && imgs.loaded > 5, imgs);
+    const imgs = await evaluate(`(async () => {
+      const all = [...document.images];
+      const svg = [...document.querySelectorAll('.signature-experience svg image')];
+      const results = await Promise.all(svg.map(async i => {
+        const url = i.getAttribute('href');
+        const resource = performance.getEntriesByType('resource').some(e => e.name.endsWith(url));
+        const response = await fetch(url, { cache: 'force-cache' });
+        return { url, ok: resource && response.ok && (response.headers.get('content-type') || '').startsWith('image/webp') };
+      }));
+      return {
+        loaded: all.filter(i => i.complete && i.naturalWidth > 0).length,
+        broken: all.filter(i => i.complete && i.naturalWidth === 0).map(i => i.currentSrc || i.src),
+        svgCount: results.length,
+        svgLoaded: results.filter(x => x.ok).length,
+        svgBroken: results.filter(x => !x.ok).map(x => x.url)
+      };
+    })()`);
+    record("images", "no broken images after full scroll", imgs.broken.length === 0 && imgs.loaded >= 2 &&
+      imgs.svgCount === 7 && imgs.svgLoaded === 7 && imgs.svgBroken.length === 0, imgs);
     // Cross-site iframes run out of process, so look them up as targets rather than in the frame tree.
     const { targetInfos } = await send("Target.getTargets");
     const frameUrls = targetInfos.filter((t) => t.type === "iframe").map((t) => t.url);

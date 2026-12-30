@@ -4,7 +4,7 @@
  */
 
 import { motion } from "motion/react";
-import { MapPin } from "lucide-react";
+import { MapPin, Clock, Phone } from "lucide-react";
 import { BRAND_INFO, GOOGLE_MAPS_EMBED_URL, GOOGLE_MAPS_URL, Language } from "../constants";
 
 interface ContactProps {
@@ -36,6 +36,10 @@ export default function Contact({ lang }: ContactProps) {
                 ? `Find us at ${BRAND_INFO.address}. Easy access with convenient parking nearby.`
                 : `Tìm chúng tôi tại ${BRAND_INFO.address}. Dễ dàng di chuyển và có chỗ đậu xe thuận tiện.`}
             </p>
+            <div className="visit-info">
+              <div><Clock size={19} aria-hidden /><dl>{BRAND_INFO.hours[lang].map(({day, time}) => <div key={day}><dt>{day}</dt><dd>{time}</dd></div>)}</dl></div>
+              <a href={`tel:${BRAND_INFO.phoneTel}`}><Phone size={19} aria-hidden /><span>{lang === "en" ? "Call to order" : "Gọi đặt món"}<strong>{BRAND_INFO.phone}</strong></span></a>
+            </div>
             <div className="h-48 w-full overflow-hidden rounded-2xl border border-primary/10 bg-white shadow-inner sm:h-52">
               <iframe
                 src={GOOGLE_MAPS_EMBED_URL}

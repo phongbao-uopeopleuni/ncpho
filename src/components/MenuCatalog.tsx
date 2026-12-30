@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { type Language, type MenuDishItem } from "../constants";
 import { menuCategories, menuCopy, priceNumber } from "../data/menu";
 import { menuPath, siteUrl } from "../site";
@@ -14,14 +15,28 @@ export default function MenuCatalog({ lang, selectedCategory = "all", onSelectCa
   const categories = menuCategories(lang);
   const copy = menuCopy[lang];
   const categoryNav = useRef<HTMLElement>(null);
+  const [scrollState, setScrollState] = useState({ left: false, right: true });
+  const measureScroll = () => {
+    const nav = categoryNav.current;
+    if (nav) setScrollState({ left: nav.scrollLeft > 2, right: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2 });
+  };
   useEffect(() => {
     const nav = categoryNav.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (nav && active && window.matchMedia("(max-width: 767px)").matches) {
-      nav.scrollTo({ left: active.offsetLeft - nav.offsetLeft - 12,
+    if (!nav) return;
+    const active = nav.querySelector<HTMLElement>('[aria-current="true"]');
+    if (active && window.matchMedia("(max-width: 767px)").matches) {
+      nav.scrollTo({ left: nav.scrollLeft + active.getBoundingClientRect().left - nav.getBoundingClientRect().left - 12,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
-  }, [selectedCategory]);
+    measureScroll();
+    const observer = new ResizeObserver(measureScroll);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [selectedCategory, lang]);
+  const moveCategories = (direction: number) => {
+    const nav = categoryNav.current;
+    nav?.scrollBy({ left: direction * Math.max(100, nav.clientWidth * .7), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
   return (
     <section id="menu" className="menu-page" aria-labelledby="menu-heading"
       itemScope itemType="https://schema.org/Menu" itemID={siteUrl(`${menuPath(lang)}#restaurant-menu`)}>
@@ -33,7 +48,15 @@ export default function MenuCatalog({ lang, selectedCategory = "all", onSelectCa
         <span className="menu-heading-rule" aria-hidden="true" />
       </header>
       <div className="menu-layout">
-        <nav ref={categoryNav} className="menu-categories" aria-label={copy.categories}>
+        <div className="menu-category-controls">
+          {onSelectCategory && <div className="menu-category-scroll-hint">
+            <span>{lang === "en" ? "Browse categories" : "Xem danh mục"}</span>
+            <div>
+              <button type="button" aria-label={lang === "en" ? "Previous categories" : "Danh mục trước"} aria-controls="menu-category-nav" disabled={!scrollState.left} onClick={() => moveCategories(-1)}><ChevronLeft size={18} aria-hidden /></button>
+              <button type="button" aria-label={lang === "en" ? "More categories" : "Danh mục tiếp theo"} aria-controls="menu-category-nav" disabled={!scrollState.right} onClick={() => moveCategories(1)}><ChevronRight size={18} aria-hidden /></button>
+            </div>
+          </div>}
+        <nav ref={categoryNav} className="menu-categories" id="menu-category-nav" onScroll={measureScroll} aria-label={copy.categories}>
           {[...categories.map(c => ({ id: c.id, title: c.title })), { id: "all", title: copy.all }].map(category => (
             <a key={category.id} href={category.id === "all" ? "#all" : `#menu-${category.id}`}
               data-category={category.id} aria-current={selectedCategory === category.id ? "true" : undefined}
@@ -42,6 +65,7 @@ export default function MenuCatalog({ lang, selectedCategory = "all", onSelectCa
             </a>
           ))}
         </nav>
+        </div>
         <div className="menu-sections" id="all">
           {categories.map(category => (
             <section key={category.id} id={`menu-${category.id}`} className="menu-category-section"
